@@ -41,6 +41,34 @@ create table if not exists public.room_members (
   primary key(room_id,user_id)
 );
 
+-- O criador ocupa uma vaga automaticamente; a capacidade considera todos.
+insert into public.room_members(room_id,user_id,team)
+select r.id,r.owner_id,1
+from public.rooms r
+where not exists (
+  select 1 from public.room_members m
+  where m.room_id=r.id and m.user_id=r.owner_id
+);
+
+create or replace function public.add_room_owner_as_member()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $
+begin
+  insert into public.room_members(room_id,user_id,team)
+  values(new.id,new.owner_id,1)
+  on conflict(room_id,user_id) do nothing;
+  return new;
+end;
+$;
+
+drop trigger if exists rooms_add_owner_member on public.rooms;
+create trigger rooms_add_owner_member
+after insert on public.rooms
+for each row execute function public.add_room_owner_as_member();
+
 create table if not exists public.inventory (
   user_id uuid not null references auth.users(id) on delete cascade,
   item_id text not null,
@@ -87,7 +115,10 @@ create policy "users leave as self" on public.room_members for delete to authent
 drop policy if exists "inventory readable by owner" on public.inventory;
 create policy "inventory readable by owner" on public.inventory for select to authenticated using (auth.uid() = user_id);
 drop policy if exists "inventory insert by owner" on public.inventory;
-create policy "inventory insert by owner" on public.inventory for insert to authenticated with check (auth.uid() = user_id);
+-- Inventário só poderá ser alterado por lógica confiável no servidor.
+revoke insert on public.inventory from authenticated;
+revoke update on public.profiles from authenticated;
+grant update(nickname, selected_skin) on public.profiles to authenticated;
 
 
 -- Entrada atômica na sala: bloqueia a sala durante a contagem para impedir
