@@ -122,6 +122,7 @@ button.active,button.primary{background:linear-gradient(135deg,#15c9ec,#1266c0);
 <div id="hud" style="display:none">
  <div class="top"><div class="pill" id="score">DISTÂNCIA 0 M</div><div class="pill" id="coins">🟡 0</div><div class="pill" id="label">CLÁSSICO</div><div class="pill" id="power">PODER: —</div><button id="pause" style="pointer-events:auto;padding:8px 12px">Ⅱ</button></div>
  <div id="progress"><div id="bar"></div></div>
+ <div id="onlineRace" style="display:none;position:absolute;top:68px;left:12px;min-width:190px;max-width:42vw;background:#061827dd;border:1px solid #64e7ff66;border-radius:12px;padding:7px 10px;font-size:11px;line-height:1.5"></div>
  <div class="controls"><div class="controlGroup"><button class="ctrl" id="left">◀</button><button class="ctrl" id="right">▶</button></div><div class="controlGroup"><button class="ctrl" id="jump">⬆</button><button class="ctrl" id="slide">⬇</button></div></div>
 </div>
 <div id="toast"></div>
@@ -161,7 +162,7 @@ async function authenticate(kind){
 async function leaveOnlineRoom(){
  if(roomChannel){await supabase.removeChannel(roomChannel);roomChannel=null}
  if(activeRoom&&onlineUser)await supabase.from('room_members').delete().eq('room_id',activeRoom.id).eq('user_id',onlineUser.id);
- $('startOnlineMatch').style.display='none';
+ $('startOnlineMatch').style.display='none';$('onlineRace').style.display='none';$('onlineRace').textContent='';
  activeRoom=null;for(const p of remotePlayers.values())scene.remove(p);remotePlayers.clear();
  $('leaveRoom').style.display='none';roomStatus('Você saiu da sala.');
 }
@@ -182,7 +183,7 @@ async function enterOnlineRoom(room){
   if(!avatar){avatar=makeRemoteAvatar();scene.add(avatar);remotePlayers.set(payload.user_id,avatar)}
   avatar.position.set(2.2*THREE.MathUtils.clamp(payload.lane??0,-1,1),payload.y??0,2.1+(payload.team===2?2:-2));
   avatar.scale.y=payload.crouch?.6:1;
-  avatar.userData.lastSeen=performance.now();
+  avatar.userData.lastSeen=performance.now();avatar.userData.nickname=String(payload.nickname||'Jogador').slice(0,16);avatar.userData.distance=Number(payload.distance)||0;avatar.userData.coins=Number(payload.coins)||0;
  });
  roomChannel.on('broadcast',{event:'leave'},({payload})=>{const p=remotePlayers.get(payload?.user_id);if(p)scene.remove(p);remotePlayers.delete(payload?.user_id)});
  roomChannel.on('broadcast',{event:'match_start'},({payload})=>{
@@ -194,7 +195,7 @@ async function enterOnlineRoom(room){
  });
  await roomChannel.subscribe();
  const {count}=await supabase.from('room_members').select('*',{count:'exact',head:true}).eq('room_id',room.id);
- $('roomCode').value=room.code;$('leaveRoom').style.display='block';
+ $('roomCode').value=room.code;$('leaveRoom').style.display='block';$('onlineRace').style.display='block';
  $('startOnlineMatch').style.display=room.owner_id===onlineUser.id?'block':'none';
  roomStatus('Sala '+room.code+' • '+(count||1)+'/'+(room.team_size*2)+' jogadores • '+room.mode.toUpperCase()+' • '+(room.owner_id===onlineUser.id?'Você é o líder.':'Aguardando o líder iniciar.'));
  mode=room.mode;document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
@@ -230,7 +231,7 @@ async function joinOnlineRoom(){
 async function broadcastPlayerState(){
  if(!roomChannel||!activeRoom||!running)return;
  const now=performance.now();if(now-roomBroadcastAt<90)return;roomBroadcastAt=now;
- await roomChannel.send({type:'broadcast',event:'state',payload:{user_id:onlineUser.id,lane,y:player.position.y,crouch:slideTime>0,team:myTeam,distance:Math.floor(distance),coins}});
+ await roomChannel.send({type:'broadcast',event:'state',payload:{user_id:onlineUser.id,lane,y:player.position.y,crouch:slideTime>0,team:myTeam,distance:Math.floor(distance),coins,nickname:$('nick').value.trim()||'Player'}});
 }
 
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x75c8ec);scene.fog=new THREE.Fog(0x75c8ec,38,155);
@@ -296,7 +297,8 @@ if(o.position.z>7){scene.remove(o);objects.splice(objects.indexOf(o),1);continue
 if(Math.abs(o.position.z-3)<1.35&&Math.abs(o.position.x-player.position.x)<1.12){
 if(o.userData.type==='coin'){if(mode==='nocoin'||mode==='ghostnocoin'){finish()}else if(mode!=='ghost'){if(magnetTime>0||Math.abs(o.position.x-player.position.x)<1.12){coins++;scene.remove(o);objects.splice(objects.indexOf(o),1)}}}else if(o.userData.type==='powerup'){if(o.userData.power==='shield')shieldTime=8;else magnetTime=8;toast(o.userData.power==='shield'?'ESCUDO ATIVO':'ÍMÃ DE MOEDAS ATIVO');scene.remove(o);objects.splice(objects.indexOf(o),1)}else if((o.userData.type==='lava'&&player.position.y<.7||o.userData.type==='barrier'&&player.position.y<.95&&slideTime<=0||o.userData.type==='overhead'&&slideTime<=0||o.userData.type==='crate'&&player.position.y<1.5||o.userData.type==='train')){if(shieldTime>0){shieldTime=0;toast('ESCUDO QUEBRADO');scene.remove(o);objects.splice(objects.indexOf(o),1)}else finish()}
 }}
-$('score').textContent='DISTÂNCIA '+Math.floor(distance)+' M';$('coins').textContent='🟡 '+coins;$('bar').style.width=(distance%1000)/10+'%';
+$('score').textContent='DISTÂNCIA '+Math.floor(distance)+' M';$('coins').textContent='🟡 '+coins;
+if(activeRoom){const rivals=[...remotePlayers.values()].map(p=>({nickname:p.userData.nickname||'Jogador',distance:p.userData.distance||0,coins:p.userData.coins||0}));$('onlineRace').innerHTML='<b>🌐 CORRIDA ONLINE</b><br><b>'+(escapeText($('nick').value.trim()||'Você'))+': '+Math.floor(distance)+' m</b>'+rivals.map(p=>'<br>'+escapeText(p.nickname)+': '+p.distance+' m').join('')} $('bar').style.width=(distance%1000)/10+'%';
 }
 if(roomChannel&&activeRoom&&running)broadcastPlayerState();for(const avatar of remotePlayers.values())avatar.rotation.y=Math.sin(worldTime*1.8)*.08;
 renderer.render(scene,camera)}
