@@ -39,5 +39,7 @@ No painel, abra **Connect** ou **Settings → API Keys** e copie:
 
 Esses dois valores são usados pelo site. Não envie senha do banco, Secret key ou `service_role` no chat.
 
-## O que ainda não estará pronto automaticamente
-Este backend prepara tabelas e uma função de gravação de pontuação. O jogo ainda precisa ser ligado ao projeto com Project URL e Publishable key; login, ranking online e salas precisam ser integrados e testados no cliente. A função atual valida usuário e limites básicos, mas não impede trapaças por si só. Para um ranking competitivo resistente a fraude, a validação da partida também precisa acontecer no servidor.
+## O que já está integrado e o que falta
+O cliente do jogo já tem cadastro/login, criação e entrada em salas privadas, tamanhos 1v1 até 4v4 (máximo de 8 jogadores), início sincronizado pelo líder, avatares remotos e placar de distância ao vivo. O SQL inclui entrada atômica na sala e distribuição equilibrada entre duas equipes.
+
+**Ainda é obrigatório:** conectar o Project URL e a Publishable/anon key no `index.html`, executar a versão atualizada deste SQL e testar com pelo menos dois usuários em aparelhos diferentes. Sem essas etapas, as partidas online não conectam. O multiplayer atual sincroniza início e posições/distâncias, mas ainda não é um sistema competitivo com física/obstáculos autoritativos no servidor; a validação de pontuação também precisa ser reforçada contra trapaças.
