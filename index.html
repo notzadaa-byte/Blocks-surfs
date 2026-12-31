@@ -27,6 +27,17 @@ button.active,button.primary{background:linear-gradient(135deg,#15c9ec,#1266c0);
 #end{display:none}#end .panel h2{font-size:18px;color:#d9faff}
 #toast{position:fixed;z-index:4;top:78px;left:50%;transform:translateX(-50%);background:#061827e8;border:1px solid #60eaff66;border-radius:20px;padding:8px 15px;font-weight:900;opacity:0;transition:opacity .2s;pointer-events:none}
 @media(orientation:portrait){.panel{padding:18px}.controls{bottom:10px}.ctrl{width:53px;height:50px}}
+@media (orientation:landscape) and (min-width:700px){
+ #menu .panel{width:min(1120px,96vw);max-height:94vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 18px;text-align:center;align-items:start}
+ #menu .logo,#menu .sub,#menu #nick,#menu #skin,#menu #skinInfo,#menu .modes,#menu #play{grid-column:1}
+ #menu #onlinePanel,#menu .panel>section{grid-column:2}
+ #menu .logo{grid-row:1}#menu .sub{grid-row:2}
+ #menu #nick{grid-row:3}#menu #skin{grid-row:4}#menu #skinInfo{grid-row:5}
+ #menu .modes{grid-row:6}#menu #play{grid-row:7}
+ #menu .panel>section{grid-row:8}
+ #menu #onlinePanel{grid-row:1 / span 8}
+ #menu .note{margin-top:5px}
+}
 </style>
 </head>
 <body>
