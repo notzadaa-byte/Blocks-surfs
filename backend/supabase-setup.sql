@@ -87,3 +87,58 @@ drop policy if exists "inventory readable by owner" on public.inventory;
 create policy "inventory readable by owner" on public.inventory for select to authenticated using (auth.uid() = user_id);
 drop policy if exists "inventory insert by owner" on public.inventory;
 create policy "inventory insert by owner" on public.inventory for insert to authenticated with check (auth.uid() = user_id);
+
+
+-- Entrada atômica na sala: bloqueia a sala durante a contagem para impedir
+-- que dois jogadores ocupem simultaneamente a última vaga.
+create or replace function public.join_room_atomic(p_code text)
+returns jsonb
+language plpgsql
+security invoker
+set search_path = public
+as $$
+declare
+  v_room public.rooms%rowtype;
+  v_total integer;
+  v_team1 integer;
+  v_team2 integer;
+  v_team smallint;
+begin
+  if auth.uid() is null then
+    return jsonb_build_object('ok',false,'message','Faça login primeiro.');
+  end if;
+
+  select * into v_room
+  from public.rooms
+  where code = upper(trim(p_code))
+  for update;
+
+  if not found or v_room.status <> 'waiting' then
+    return jsonb_build_object('ok',false,'message','Sala não encontrada ou partida já iniciada.');
+  end if;
+
+  select count(*) into v_total
+  from public.room_members where room_id = v_room.id;
+
+  if exists(select 1 from public.room_members where room_id=v_room.id and user_id=auth.uid()) then
+    return jsonb_build_object('ok',true,'message','Você já está nesta sala.');
+  end if;
+
+  if v_total >= v_room.team_size * 2 then
+    return jsonb_build_object('ok',false,'message','Sala cheia.');
+  end if;
+
+  select count(*) filter(where team=1), count(*) filter(where team=2)
+  into v_team1,v_team2
+  from public.room_members where room_id=v_room.id;
+
+  v_team := case when v_team1 <= v_team2 then 1 else 2 end;
+
+  insert into public.room_members(room_id,user_id,team)
+  values(v_room.id,auth.uid(),v_team);
+
+  return jsonb_build_object('ok',true,'room_id',v_room.id,'team',v_team,'players',v_total+1,'capacity',v_room.team_size*2);
+end;
+$$;
+
+grant execute on function public.join_room_atomic(text) to authenticated;
