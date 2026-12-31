@@ -136,7 +136,7 @@ const $=id=>document.getElementById(id);
 const SUPABASE_URL = ''; // preencher após criar o projeto
 const SUPABASE_ANON_KEY = ''; // somente chave pública publishable/anon
 const supabase = SUPABASE_URL && SUPABASE_ANON_KEY ? createClient(SUPABASE_URL,SUPABASE_ANON_KEY) : null;
-let onlineUser=null, roomChannel=null, activeRoom=null, remotePlayers=new Map(), roomBroadcastAt=0;
+let onlineUser=null, roomChannel=null, activeRoom=null, myTeam=1, remotePlayers=new Map(), roomBroadcastAt=0;
 function onlineStatus(s){$('onlineStatus').textContent=s}
 function roomStatus(s){$('roomInfo').textContent=s}
 function syncAuthUI(){const on=!!onlineUser;$('logout').style.display=on?'block':'none';$('signup').disabled=on;$('login').disabled=on;$('createRoom').disabled=!on;$('joinRoom').disabled=!on}
@@ -174,7 +174,7 @@ async function enterOnlineRoom(room){
  const {data:joined,error:joinError}=await supabase.rpc('join_room_atomic',{p_code:room.code});
  if(joinError){roomStatus('Não foi possível entrar: '+joinError.message);return}
  if(!joined?.ok){roomStatus(joined?.message||'Não foi possível entrar na sala.');return}
- activeRoom=room;
+ activeRoom=room;myTeam=joined.team||1;
  roomChannel=supabase.channel('blocks-room-'+room.code,{config:{broadcast:{self:false}}});
  roomChannel.on('broadcast',{event:'state'},({payload})=>{
   if(!payload||payload.user_id===onlineUser.id)return;
@@ -230,7 +230,7 @@ async function joinOnlineRoom(){
 async function broadcastPlayerState(){
  if(!roomChannel||!activeRoom||!running)return;
  const now=performance.now();if(now-roomBroadcastAt<90)return;roomBroadcastAt=now;
- await roomChannel.send({type:'broadcast',event:'state',payload:{user_id:onlineUser.id,lane,y:player.position.y,crouch:slideTime>0,team:1,distance:Math.floor(distance),coins}});
+ await roomChannel.send({type:'broadcast',event:'state',payload:{user_id:onlineUser.id,lane,y:player.position.y,crouch:slideTime>0,team:myTeam,distance:Math.floor(distance),coins}});
 }
 
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x75c8ec);scene.fog=new THREE.Fog(0x75c8ec,38,155);
