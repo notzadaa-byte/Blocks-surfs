@@ -64,8 +64,8 @@ create policy "users update own profile" on public.profiles for update to authen
 
 drop policy if exists "scores publicly readable" on public.best_scores;
 create policy "scores publicly readable" on public.best_scores for select using (true);
+-- Score inserts are performed only by the authenticated Edge Function using server credentials.
 drop policy if exists "users submit own score" on public.best_scores;
-create policy "users submit own score" on public.best_scores for insert to authenticated with check (auth.uid() = user_id);
 -- Production score submissions must go through a server-side Edge Function that validates runs.
 -- Do not expose the Supabase service_role key in the browser.
 
