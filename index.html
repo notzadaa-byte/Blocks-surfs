@@ -254,7 +254,7 @@ function saveScore(){const rows=loadRanking();rows.push({nick:$('nick').value.tr
 function moveLane(n){lane=Math.max(-1,Math.min(1,n))}
 function jump(){if(running&&player.position.y<=.03){vy=10.8;slideTime=0}}
 function slide(){if(running&&player.position.y<.1)slideTime=.72}
-document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{document.querySelectorAll('.mode').forEach(x=>x.classList.remove('active'));b.classList.add('active');mode=b.dataset.mode;renderRanking()});
+document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{document.querySelectorAll('.mode').forEach(x=>x.classList.remove('active'));b.classList.add('active');mode=b.dataset.mode;renderRanking();refreshOnlineRanking()});
 $('play').onclick=async()=>{try{if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();if(screen.orientation?.lock)await screen.orientation.lock('landscape')}catch(e){console.info('Bloqueio de orientação não disponível neste navegador.')}if(!$('nick').value.trim())$('nick').value='Player';start()};
 $('signup').onclick=()=>authenticate('signup');$('login').onclick=()=>authenticate('login');
 $('logout').onclick=async()=>{await leaveOnlineRoom();await supabase?.auth.signOut();onlineUser=null;syncAuthUI();onlineStatus('Você saiu da conta.')};
@@ -281,7 +281,7 @@ $('score').textContent='DISTÂNCIA '+Math.floor(distance)+' M';$('coins').textCo
 }
 if(roomChannel&&activeRoom&&running)broadcastPlayerState();for(const avatar of remotePlayers.values())avatar.rotation.y=Math.sin(worldTime*1.8)*.08;
 renderer.render(scene,camera)}
-renderRanking();requestAnimationFrame(animate);
+renderRanking();if(supabase)setInterval(()=>{if(document.visibilityState==='visible')refreshOnlineRanking()},3*60*60*1000);requestAnimationFrame(animate);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script>
 </body></html>
