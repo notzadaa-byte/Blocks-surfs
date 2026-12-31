@@ -1,0 +1,4 @@
+project_id = "blocks-surf"
+
+[functions.submit-score]
+verify_jwt = false
