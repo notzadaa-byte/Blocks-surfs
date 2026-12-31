@@ -104,6 +104,7 @@ button.active,button.primary{background:linear-gradient(135deg,#15c9ec,#1266c0);
   </div>
   <input id="roomCode" maxlength="8" placeholder="CÓDIGO DA SALA" style="margin-top:7px;text-transform:uppercase">
   <div id="roomInfo" class="note">Entre na conta para criar ou entrar em uma sala.</div>
+  <button id="startOnlineMatch" style="display:none;width:100%;margin-top:7px" class="primary">INICIAR PARTIDA ONLINE</button>
   <button id="leaveRoom" style="display:none;width:100%;margin-top:7px">SAIR DA SALA</button>
   <div style="height:1px;background:#ffffff22;margin:12px 0"></div>
   <b style="color:#8af0ff">🏆 RANKING ONLINE</b>
@@ -160,6 +161,7 @@ async function authenticate(kind){
 async function leaveOnlineRoom(){
  if(roomChannel){await supabase.removeChannel(roomChannel);roomChannel=null}
  if(activeRoom&&onlineUser)await supabase.from('room_members').delete().eq('room_id',activeRoom.id).eq('user_id',onlineUser.id);
+ $('startOnlineMatch').style.display='none';
  activeRoom=null;for(const p of remotePlayers.values())scene.remove(p);remotePlayers.clear();
  $('leaveRoom').style.display='none';roomStatus('Você saiu da sala.');
 }
@@ -169,12 +171,9 @@ function makeRemoteAvatar(){
 }
 async function enterOnlineRoom(room){
  if(!supabase||!onlineUser)return;
- const {data:members,error}=await supabase.from('room_members').select('user_id').eq('room_id',room.id);
- if(error){roomStatus(error.message);return}
- const cap=room.team_size*2;
- if((members||[]).length>=cap && !(members||[]).some(x=>x.user_id===onlineUser.id)){roomStatus('Sala cheia. Limite: '+cap+' jogadores.');return}
- const {error:joinError}=await supabase.from('room_members').upsert({room_id:room.id,user_id:onlineUser.id,team:1},{onConflict:'room_id,user_id'});
- if(joinError){roomStatus(joinError.message);return}
+ const {data:joined,error:joinError}=await supabase.rpc('join_room_atomic',{p_code:room.code});
+ if(joinError){roomStatus('Não foi possível entrar: '+joinError.message);return}
+ if(!joined?.ok){roomStatus(joined?.message||'Não foi possível entrar na sala.');return}
  activeRoom=room;
  roomChannel=supabase.channel('blocks-room-'+room.code,{config:{broadcast:{self:false}}});
  roomChannel.on('broadcast',{event:'state'},({payload})=>{
@@ -183,12 +182,32 @@ async function enterOnlineRoom(room){
   if(!avatar){avatar=makeRemoteAvatar();scene.add(avatar);remotePlayers.set(payload.user_id,avatar)}
   avatar.position.set(2.2*THREE.MathUtils.clamp(payload.lane??0,-1,1),payload.y??0,2.1+(payload.team===2?2:-2));
   avatar.scale.y=payload.crouch?.6:1;
+  avatar.userData.lastSeen=performance.now();
  });
  roomChannel.on('broadcast',{event:'leave'},({payload})=>{const p=remotePlayers.get(payload?.user_id);if(p)scene.remove(p);remotePlayers.delete(payload?.user_id)});
+ roomChannel.on('broadcast',{event:'match_start'},({payload})=>{
+  if(!payload||payload.room_id!==activeRoom?.id)return;
+  mode=payload.mode==='nocoin'?'nocoin':'classic';
+  document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
+  start();
+  roomStatus('PARTIDA ONLINE INICIADA • '+room.code);
+ });
  await roomChannel.subscribe();
+ const {count}=await supabase.from('room_members').select('*',{count:'exact',head:true}).eq('room_id',room.id);
  $('roomCode').value=room.code;$('leaveRoom').style.display='block';
- roomStatus('Sala '+room.code+' • '+(members?.length+1||1)+'/'+cap+' jogadores • '+room.mode.toUpperCase()+' • Convide pelo código.');
+ $('startOnlineMatch').style.display=room.owner_id===onlineUser.id?'block':'none';
+ roomStatus('Sala '+room.code+' • '+(count||1)+'/'+(room.team_size*2)+' jogadores • '+room.mode.toUpperCase()+' • '+(room.owner_id===onlineUser.id?'Você é o líder.':'Aguardando o líder iniciar.'));
  mode=room.mode;document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
+}
+async function startOnlineMatch(){
+ if(!activeRoom||!roomChannel||activeRoom.owner_id!==onlineUser?.id){roomStatus('Somente o criador da sala pode iniciar.');return}
+ const {count}=await supabase.from('room_members').select('*',{count:'exact',head:true}).eq('room_id',activeRoom.id);
+ if((count||0)<2){roomStatus('A partida precisa de pelo menos 2 jogadores conectados.');return}
+ const {error}=await supabase.from('rooms').update({status:'playing'}).eq('id',activeRoom.id).eq('owner_id',onlineUser.id);
+ if(error){roomStatus('Erro ao iniciar: '+error.message);return}
+ await roomChannel.send({type:'broadcast',event:'match_start',payload:{room_id:activeRoom.id,mode:activeRoom.mode}});
+ start();
+ roomStatus('PARTIDA ONLINE INICIADA • '+activeRoom.code);
 }
 async function createOnlineRoom(){
  if(!supabase||!onlineUser){roomStatus('Entre na conta primeiro.');return}
@@ -211,7 +230,7 @@ async function joinOnlineRoom(){
 async function broadcastPlayerState(){
  if(!roomChannel||!activeRoom||!running)return;
  const now=performance.now();if(now-roomBroadcastAt<90)return;roomBroadcastAt=now;
- await roomChannel.send({type:'broadcast',event:'state',payload:{user_id:onlineUser.id,lane,y:player.position.y,crouch:slideTime>0,team:1}});
+ await roomChannel.send({type:'broadcast',event:'state',payload:{user_id:onlineUser.id,lane,y:player.position.y,crouch:slideTime>0,team:1,distance:Math.floor(distance),coins}});
 }
 
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x75c8ec);scene.fog=new THREE.Fog(0x75c8ec,38,155);
@@ -258,7 +277,7 @@ document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{document.querySelec
 $('play').onclick=async()=>{try{if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();if(screen.orientation?.lock)await screen.orientation.lock('landscape')}catch(e){console.info('Bloqueio de orientação não disponível neste navegador.')}if(!$('nick').value.trim())$('nick').value='Player';start()};
 $('signup').onclick=()=>authenticate('signup');$('login').onclick=()=>authenticate('login');
 $('logout').onclick=async()=>{await leaveOnlineRoom();await supabase?.auth.signOut();onlineUser=null;syncAuthUI();onlineStatus('Você saiu da conta.')};
-$('createRoom').onclick=createOnlineRoom;$('joinRoom').onclick=joinOnlineRoom;
+$('createRoom').onclick=createOnlineRoom;$('joinRoom').onclick=joinOnlineRoom;$('startOnlineMatch').onclick=startOnlineMatch;
 $('leaveRoom').onclick=async()=>{if(roomChannel)await roomChannel.send({type:'broadcast',event:'leave',payload:{user_id:onlineUser.id}});await leaveOnlineRoom()};
 if(supabase){supabase.auth.getSession().then(({data})=>{onlineUser=data.session?.user||null;syncAuthUI();if(onlineUser)onlineStatus('Conectado.');refreshOnlineRanking()});supabase.auth.onAuthStateChange((_event,session)=>{onlineUser=session?.user||null;syncAuthUI()})}else{syncAuthUI();$('onlineRanking').textContent='Aguardando configuração do Supabase.'}
 $('retry').onclick=start;$('clearRanking').onclick=()=>{if(confirm('Apagar os recordes salvos neste dispositivo?')){localStorage.removeItem('blocksSurfRanking');renderRanking()}};$('home').onclick=()=>{$('end').style.display='none';$('menu').style.display='grid'};
