@@ -1,6 +1,6 @@
 // Supabase Edge Function: submit-score
 // Deploy with: supabase functions deploy submit-score
-// Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY as function secrets.
+// Set SERVICE_ROLE_KEY as an Edge Function secret. SUPABASE_URL is provided by Supabase.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const cors = {
@@ -14,7 +14,7 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405, headers: cors });
 
   const url = Deno.env.get("SUPABASE_URL");
-  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const serviceKey = Deno.env.get("SERVICE_ROLE_KEY");
   if (!url || !serviceKey) return Response.json({ error: "Server not configured" }, { status: 500, headers: cors });
 
   const authHeader = req.headers.get("Authorization");
