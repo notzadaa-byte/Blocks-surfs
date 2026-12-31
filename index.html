@@ -51,8 +51,6 @@ button.active,button.primary{background:linear-gradient(135deg,#15c9ec,#1266c0);
  #menu .modes{grid-column:1;grid-row:6;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0}
  #menu .modes button{padding:clamp(8px,1.8vh,13px) 5px;font-size:clamp(10px,1.7vh,13px)}
  #menu #play{grid-column:1;grid-row:7;padding:clamp(10px,2vh,16px);align-self:start}
- #menu #onlinePanel{grid-column:2;grid-row:1 / span 7;margin:0!important;height:100%;max-height:100%;overflow:auto}
- #menu .panel>section:not(#onlinePanel){grid-column:2;grid-row:7;align-self:end;margin:0!important}
  #menu .panel>.note:last-child{grid-column:1;grid-row:8}
  #menu .note{font-size:clamp(9px,1.45vh,11px);margin-top:3px}
  #hud .top{padding:8px 12px;gap:10px}
@@ -68,9 +66,6 @@ button.active,button.primary{background:linear-gradient(135deg,#15c9ec,#1266c0);
  #menu .panel{padding:8px 14px;gap:4px 12px}
  #menu .logo{font-size:30px;line-height:1}
  #menu .sub{letter-spacing:2px}
- #menu #onlinePanel{padding:8px;font-size:11px}
- #menu #onlinePanel input{padding:8px;font-size:13px}
- #menu #onlinePanel button{padding:8px;font-size:10px}
  #menu .modes{margin:2px 0}
  #menu .panel>.note:last-child{font-size:8px}
 }
@@ -84,31 +79,6 @@ button.active,button.primary{background:linear-gradient(135deg,#15c9ec,#1266c0);
   <button class="mode active" data-mode="classic">CLÁSSICO</button><button class="mode" data-mode="nocoin">NO COIN</button>
   <button class="mode" data-mode="lava">CHÃO E LAVA</button><button class="mode" data-mode="ghost">FANTASMA</button><button class="mode" data-mode="ghostnocoin">FANTASMA + NO COIN</button>
  </div>
- <section id="onlinePanel" style="margin-top:12px;text-align:left;background:#041522aa;border:1px solid #62dff744;border-radius:15px;padding:12px">
-  <b style="color:#8af0ff">🌐 CONTA E MULTIPLAYER ONLINE</b>
-  <div class="note" id="onlineStatus">Conexão online ainda não configurada. Depois de criar o Supabase, informe as chaves públicas no arquivo de configuração.</div>
-  <input id="email" type="email" placeholder="E-MAIL" autocomplete="email" style="margin-top:8px">
-  <input id="password" type="password" placeholder="SENHA" autocomplete="current-password" style="margin-top:7px">
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px">
-   <button id="signup">CRIAR CONTA</button><button id="login">ENTRAR</button>
-  </div>
-  <button id="logout" style="width:100%;margin-top:7px;display:none">SAIR DA CONTA</button>
-  <div style="height:1px;background:#ffffff22;margin:12px 0"></div>
-  <b style="color:#8af0ff">SALA PRIVADA (ATÉ 8 JOGADORES)</b>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px">
-   <select id="teamSize" style="background:#041522;color:white;border:1px solid #62dff577;border-radius:12px;padding:11px"><option value="1">1v1</option><option value="2">2v2</option><option value="3">3v3</option><option value="4" selected>4v4</option></select>
-   <select id="roomMode" style="background:#041522;color:white;border:1px solid #62dff577;border-radius:12px;padding:11px"><option value="classic">CLÁSSICO</option><option value="nocoin">NO COIN</option></select>
-  </div>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px">
-   <button id="createRoom">CRIAR SALA</button><button id="joinRoom">ENTRAR COM CÓDIGO</button>
-  </div>
-  <input id="roomCode" maxlength="8" placeholder="CÓDIGO DA SALA" style="margin-top:7px;text-transform:uppercase">
-  <div id="roomInfo" class="note">Entre na conta para criar ou entrar em uma sala.</div>
-  <button id="startOnlineMatch" style="display:none;width:100%;margin-top:7px" class="primary">INICIAR PARTIDA ONLINE</button>
-  <button id="leaveRoom" style="display:none;width:100%;margin-top:7px">SAIR DA SALA</button>
-  <div style="height:1px;background:#ffffff22;margin:12px 0"></div>
-  <b style="color:#8af0ff">🏆 RANKING ONLINE</b>
-  <div id="onlineRanking" class="note">Disponível depois de conectar o Supabase.</div>
  </section>
  <button id="play" class="primary">JOGAR AGORA</button>
  <section style="margin-top:16px;text-align:left;background:#041522aa;border:1px solid #62dff744;border-radius:15px;padding:12px"><b style="color:#8af0ff">🏆 RANKING DESTE DISPOSITIVO</b><div id="leaderboard" class="note">Nenhuma partida registrada ainda</div><button id="clearRanking" style="width:100%;margin-top:8px">LIMPAR RANKING LOCAL</button></section>
@@ -122,7 +92,6 @@ button.active,button.primary{background:linear-gradient(135deg,#15c9ec,#1266c0);
 <div id="hud" style="display:none">
  <div class="top"><div class="pill" id="score">DISTÂNCIA 0 M</div><div class="pill" id="coins">🟡 0</div><div class="pill" id="label">CLÁSSICO</div><div class="pill" id="power">PODER: —</div><button id="pause" style="pointer-events:auto;padding:8px 12px">Ⅱ</button></div>
  <div id="progress"><div id="bar"></div></div>
- <div id="onlineRace" style="display:none;position:absolute;top:68px;left:12px;min-width:190px;max-width:42vw;background:#061827dd;border:1px solid #64e7ff66;border-radius:12px;padding:7px 10px;font-size:11px;line-height:1.5"></div>
  <div class="controls"><div class="controlGroup"><button class="ctrl" id="left">◀</button><button class="ctrl" id="right">▶</button></div><div class="controlGroup"><button class="ctrl" id="jump">⬆</button><button class="ctrl" id="slide">⬇</button></div></div>
 </div>
 <div id="toast"></div>
@@ -131,109 +100,8 @@ button.active,button.primary{background:linear-gradient(135deg,#15c9ec,#1266c0);
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
 const $=id=>document.getElementById(id);
-const SUPABASE_URL = ''; // preencher após criar o projeto
-const SUPABASE_ANON_KEY = ''; // somente chave pública publishable/anon
-const supabase = SUPABASE_URL && SUPABASE_ANON_KEY ? createClient(SUPABASE_URL,SUPABASE_ANON_KEY) : null;
-let onlineUser=null, roomChannel=null, activeRoom=null, myTeam=1, remotePlayers=new Map(), roomBroadcastAt=0;
-function onlineStatus(s){$('onlineStatus').textContent=s}
-function roomStatus(s){$('roomInfo').textContent=s}
-function syncAuthUI(){const on=!!onlineUser;$('logout').style.display=on?'block':'none';$('signup').disabled=on;$('login').disabled=on;$('createRoom').disabled=!on;$('joinRoom').disabled=!on}
-async function refreshOnlineRanking(){
- if(!supabase){$('onlineRanking').textContent='Configure o Supabase para ativar o ranking mundial.';return}
- const {data,error}=await supabase.from('best_scores').select('nickname,mode,distance').eq('mode',mode).order('distance',{ascending:false}).limit(10);
- if(error){$('onlineRanking').textContent='Ranking online indisponível: '+error.message;return}
- $('onlineRanking').innerHTML=data?.length?data.map((v,i)=>'<div style="display:flex;justify-content:space-between;padding:4px 0"><span>'+(i+1)+'. '+escapeText(v.nickname)+'</span><b>'+v.distance+' m</b></div>').join(''):'Ainda não há recordes online neste modo';
-}
-async function authenticate(kind){
- if(!supabase){onlineStatus('Supabase ainda não conectado. Crie o projeto primeiro; depois adicionaremos URL e chave pública.');return}
- const email=$('email').value.trim(),password=$('password').value;
- if(!email||password.length<6){onlineStatus('Informe um e-mail e uma senha com pelo menos 6 caracteres.');return}
- const result=kind==='signup'?await supabase.auth.signUp({email,password}):await supabase.auth.signInWithPassword({email,password});
- if(result.error){onlineStatus(result.error.message);return}
- onlineUser=result.data.user||result.data.session?.user||null;
- if(!onlineUser){onlineStatus('Verifique seu e-mail para confirmar a conta e depois entre.');return}
- const nick=$('nick').value.trim().slice(0,16)||'Player';
- await supabase.from('profiles').upsert({id:onlineUser.id,nickname:nick},{onConflict:'id'});
- onlineStatus('Conectado como '+nick);syncAuthUI();refreshOnlineRanking();
-}
-async function leaveOnlineRoom(){
- if(roomChannel){await supabase.removeChannel(roomChannel);roomChannel=null}
- if(activeRoom&&onlineUser)await supabase.from('room_members').delete().eq('room_id',activeRoom.id).eq('user_id',onlineUser.id);
- $('startOnlineMatch').style.display='none';$('onlineRace').style.display='none';$('onlineRace').textContent='';
- activeRoom=null;for(const p of remotePlayers.values())scene.remove(p);remotePlayers.clear();
- $('leaveRoom').style.display='none';roomStatus('Você saiu da sala.');
-}
-function makeRemoteAvatar(){
- const g=new THREE.Group(),body=new THREE.Mesh(new THREE.BoxGeometry(.65,.9,.38),new THREE.MeshStandardMaterial({color:0xffb52e,roughness:.7}));
- body.position.y=1.35;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.27,12,10),new THREE.MeshStandardMaterial({color:0xe8bc94}));head.position.y=2.02;g.add(head);return g;
-}
-async function enterOnlineRoom(room){
- if(!supabase||!onlineUser)return;
- const {data:joined,error:joinError}=await supabase.rpc('join_room_atomic',{p_code:room.code});
- if(joinError){roomStatus('Não foi possível entrar: '+joinError.message);return}
- if(!joined?.ok){roomStatus(joined?.message||'Não foi possível entrar na sala.');return}
- activeRoom=room;myTeam=joined.team||1;
- roomChannel=supabase.channel('blocks-room-'+room.code,{config:{broadcast:{self:false}}});
- roomChannel.on('broadcast',{event:'state'},({payload})=>{
-  if(!payload||payload.user_id===onlineUser.id)return;
-  let avatar=remotePlayers.get(payload.user_id);
-  if(!avatar){avatar=makeRemoteAvatar();scene.add(avatar);remotePlayers.set(payload.user_id,avatar)}
-  avatar.position.set(2.2*THREE.MathUtils.clamp(payload.lane??0,-1,1),payload.y??0,2.1+(payload.team===2?2:-2));
-  avatar.scale.y=payload.crouch?.6:1;
-  avatar.userData.lastSeen=performance.now();avatar.userData.nickname=String(payload.nickname||'Jogador').slice(0,16);avatar.userData.distance=Number(payload.distance)||0;avatar.userData.coins=Number(payload.coins)||0;
- });
- roomChannel.on('broadcast',{event:'leave'},({payload})=>{const p=remotePlayers.get(payload?.user_id);if(p)scene.remove(p);remotePlayers.delete(payload?.user_id)});
- roomChannel.on('broadcast',{event:'match_start'},({payload})=>{
-  if(!payload||payload.room_id!==activeRoom?.id)return;
-  mode=payload.mode==='nocoin'?'nocoin':'classic';
-  document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
-  start();
-  roomStatus('PARTIDA ONLINE INICIADA • '+room.code);
- });
- await roomChannel.subscribe();
- const {count}=await supabase.from('room_members').select('*',{count:'exact',head:true}).eq('room_id',room.id);
- $('roomCode').value=room.code;$('leaveRoom').style.display='block';$('onlineRace').style.display='block';
- $('startOnlineMatch').style.display=room.owner_id===onlineUser.id?'block':'none';
- roomStatus('Sala '+room.code+' • '+(count||1)+'/'+(room.team_size*2)+' jogadores • '+room.mode.toUpperCase()+' • '+(room.owner_id===onlineUser.id?'Você é o líder.':'Aguardando o líder iniciar.'));
- mode=room.mode;document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
-}
-async function startOnlineMatch(){
- if(!activeRoom||!roomChannel||activeRoom.owner_id!==onlineUser?.id){roomStatus('Somente o criador da sala pode iniciar.');return}
- const {count}=await supabase.from('room_members').select('*',{count:'exact',head:true}).eq('room_id',activeRoom.id);
- if((count||0)<2){roomStatus('A partida precisa de pelo menos 2 jogadores conectados.');return}
- const {error}=await supabase.from('rooms').update({status:'playing'}).eq('id',activeRoom.id).eq('owner_id',onlineUser.id);
- if(error){roomStatus('Erro ao iniciar: '+error.message);return}
- await roomChannel.send({type:'broadcast',event:'match_start',payload:{room_id:activeRoom.id,mode:activeRoom.mode}});
- start();
- roomStatus('PARTIDA ONLINE INICIADA • '+activeRoom.code);
-}
-async function createOnlineRoom(){
- if(!supabase||!onlineUser){roomStatus('Entre na conta primeiro.');return}
- if(activeRoom){roomStatus('Saia da sala atual primeiro.');return}
- const code=Math.random().toString(36).slice(2,8).toUpperCase();
- const teamSize=Number($('teamSize').value),roomMode=$('roomMode').value;
- const {data,error}=await supabase.from('rooms').insert({code,owner_id:onlineUser.id,team_size:teamSize,mode:roomMode}).select('*').single();
- if(error){roomStatus(error.message);return}
- await enterOnlineRoom(data);
-}
-async function joinOnlineRoom(){
- if(!supabase||!onlineUser){roomStatus('Entre na conta primeiro.');return}
- if(activeRoom){roomStatus('Saia da sala atual primeiro.');return}
- const code=$('roomCode').value.trim().toUpperCase();
- if(!code){roomStatus('Digite o código da sala.');return}
- const {data,error}=await supabase.from('rooms').select('*').eq('code',code).eq('status','waiting').maybeSingle();
- if(error||!data){roomStatus(error?.message||'Sala não encontrada ou fechada.');return}
- await enterOnlineRoom(data);
-}
-async function broadcastPlayerState(){
- if(!roomChannel||!activeRoom||!running)return;
- const now=performance.now();if(now-roomBroadcastAt<90)return;roomBroadcastAt=now;
- await roomChannel.send({type:'broadcast',event:'state',payload:{user_id:onlineUser.id,lane,y:player.position.y,crouch:slideTime>0,team:myTeam,distance:Math.floor(distance),coins,nickname:$('nick').value.trim()||'Player'}});
-}
-
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x75c8ec);scene.fog=new THREE.Fog(0x75c8ec,38,155);
 const camera=new THREE.PerspectiveCamera(63,innerWidth/innerHeight,.1,260);camera.position.set(0,6.4,11.8);camera.lookAt(0,1,-12);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;document.body.appendChild(renderer.domElement);
@@ -269,18 +137,12 @@ function addObstacle(){let l=Math.floor(Math.random()*3)-1,z=-118,r=Math.random(
 function clearObjects(){for(const o of objects)scene.remove(o);objects=[]}
 function reset(){clearObjects();if(ghost){scene.remove(ghost);ghost=null}shieldTime=0;magnetTime=0;$('power').textContent='PODER: —';lane=0;vy=0;slideTime=0;distance=0;coins=0;speed=19;spawn=.7;dead=false;runClock=0;recordClock=0;runFrames=[];ghostClock=0;player.position.set(0,0,3);player.scale.set(1,1,1);player.traverse(o=>{if(o.isMesh&&o.material){o.material=o.material.clone();o.material.transparent=false;o.material.opacity=1}})}
 function start(){if($('shopLayer').style.display==='grid')$('shopLayer').style.display='none';reset();paused=false;$('pauseLayer').style.display='none';running=true;$('menu').style.display='none';$('end').style.display='none';$('hud').style.display='block';$('label').textContent=modeNames[mode]||'CLÁSSICO';currentMap=Math.floor(Math.random()*mapThemes.length);scene.background.setHex(mapThemes[currentMap].sky);scene.fog.color.setHex(mapThemes[currentMap].fog);toast('MAPA: '+mapThemes[currentMap].name);if(mode==='ghost'||mode==='ghostnocoin'){if(lastRunFrames.length){ghost=(originalLoaded&&playerModel?playerModel:fallback).clone(true);ghost.traverse(o=>{if(o.isMesh&&o.material){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.38;o.material.depthWrite=false}});scene.add(ghost);ghost.position.set(0,0,3);toast('FANTASMA: REPLAY DA PARTIDA ANTERIOR')}else toast('Jogue uma partida para gravar seu primeiro fantasma')}applySkin()}
-function loadRanking(){try{return JSON.parse(localStorage.getItem('blocksSurfRanking')||'[]')}catch{return []}}function renderRanking(){const rows=loadRanking().filter(x=>x.mode===mode).sort((a,b)=>b.distance-a.distance).slice(0,10);$('leaderboard').innerHTML=rows.length?rows.map((x,i)=>`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #ffffff18"><span>${i+1}. ${escapeText(x.nick)}</span><b>${x.distance} m</b></div>`).join(''):'Nenhuma partida registrada neste modo'}function escapeText(s){return String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}async function submitOnlineScore(){if(!supabase||!onlineUser)return;const {data:{session}}=await supabase.auth.getSession();if(!session)return;const {error}=await supabase.functions.invoke('submit-score',{body:{mode,distance:Math.floor(distance),coins,nickname:$('nick').value.trim()||'Player'}});if(error)onlineStatus('Falha ao enviar pontuação: '+error.message);else refreshOnlineRanking()}
-function saveScore(){const rows=loadRanking();rows.push({nick:$('nick').value.trim().slice(0,16)||'Player',mode,distance:Math.floor(distance),coins,date:Date.now()});rows.sort((a,b)=>b.distance-a.distance);try{localStorage.setItem('blocksSurfRanking',JSON.stringify(rows.slice(0,100)))}catch(e){toast('Não foi possível salvar o ranking')}renderRanking();submitOnlineScore()}function finish(){if(dead)return;dead=true;running=false;if(runFrames.length>8)lastRunFrames=runFrames.slice();wallet+=coins;saveWallet();saveScore();$('hud').style.display='none';$('end').style.display='grid';$('result').textContent='DISTÂNCIA '+Math.floor(distance)+' M • MOEDAS '+coins}
+function loadRanking(){try{return JSON.parse(localStorage.getItem('blocksSurfRanking')||'[]')}catch{return []}}function renderRanking(){const rows=loadRanking().filter(x=>x.mode===mode).sort((a,b)=>b.distance-a.distance).slice(0,10);$('leaderboard').innerHTML=rows.length?rows.map((x,i)=>`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #ffffff18"><span>${i+1}. ${escapeText(x.nick)}</span><b>${x.distance} m</b></div>`).join(''):'Nenhuma partida registrada neste modo'}function escapeText(s){return String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}function saveScore(){const rows=loadRanking();rows.push({nick:$('nick').value.trim().slice(0,16)||'Player',mode,distance:Math.floor(distance),coins,date:Date.now()});rows.sort((a,b)=>b.distance-a.distance);try{localStorage.setItem('blocksSurfRanking',JSON.stringify(rows.slice(0,100)))}catch(e){toast('Não foi possível salvar o ranking')}renderRanking()}function finish(){if(dead)return;dead=true;running=false;if(runFrames.length>8)lastRunFrames=runFrames.slice();wallet+=coins;saveWallet();saveScore();$('hud').style.display='none';$('end').style.display='grid';$('result').textContent='DISTÂNCIA '+Math.floor(distance)+' M • MOEDAS '+coins}
 function moveLane(n){lane=Math.max(-1,Math.min(1,n))}
 function jump(){if(running&&player.position.y<=.03){vy=10.8;slideTime=0}}
 function slide(){if(running&&player.position.y<.1)slideTime=.72}
-document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{document.querySelectorAll('.mode').forEach(x=>x.classList.remove('active'));b.classList.add('active');mode=b.dataset.mode;renderRanking();refreshOnlineRanking()});
+document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{document.querySelectorAll('.mode').forEach(x=>x.classList.remove('active'));b.classList.add('active');mode=b.dataset.mode;renderRanking()});
 $('play').onclick=async()=>{try{if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();if(screen.orientation?.lock)await screen.orientation.lock('landscape')}catch(e){console.info('Bloqueio de orientação não disponível neste navegador.')}if(!$('nick').value.trim())$('nick').value='Player';start()};
-$('signup').onclick=()=>authenticate('signup');$('login').onclick=()=>authenticate('login');
-$('logout').onclick=async()=>{await leaveOnlineRoom();await supabase?.auth.signOut();onlineUser=null;syncAuthUI();onlineStatus('Você saiu da conta.')};
-$('createRoom').onclick=createOnlineRoom;$('joinRoom').onclick=joinOnlineRoom;$('startOnlineMatch').onclick=startOnlineMatch;
-$('leaveRoom').onclick=async()=>{if(roomChannel)await roomChannel.send({type:'broadcast',event:'leave',payload:{user_id:onlineUser.id}});await leaveOnlineRoom()};
-if(supabase){supabase.auth.getSession().then(({data})=>{onlineUser=data.session?.user||null;syncAuthUI();if(onlineUser)onlineStatus('Conectado.');refreshOnlineRanking()});supabase.auth.onAuthStateChange((_event,session)=>{onlineUser=session?.user||null;syncAuthUI()})}else{syncAuthUI();$('onlineRanking').textContent='Aguardando configuração do Supabase.'}
 $('retry').onclick=start;$('clearRanking').onclick=()=>{if(confirm('Apagar os recordes salvos neste dispositivo?')){localStorage.removeItem('blocksSurfRanking');renderRanking()}};$('home').onclick=()=>{$('end').style.display='none';$('menu').style.display='grid'};
 function pauseGame(){if(!running)return;paused=true;running=false;$('pauseLayer').style.display='grid'}
 function resumeGame(){if(dead)return;paused=false;running=true;$('pauseLayer').style.display='none';last=performance.now()}
@@ -298,11 +160,10 @@ if(Math.abs(o.position.z-3)<1.35&&Math.abs(o.position.x-player.position.x)<1.12)
 if(o.userData.type==='coin'){if(mode==='nocoin'||mode==='ghostnocoin'){finish()}else if(mode!=='ghost'){if(magnetTime>0||Math.abs(o.position.x-player.position.x)<1.12){coins++;scene.remove(o);objects.splice(objects.indexOf(o),1)}}}else if(o.userData.type==='powerup'){if(o.userData.power==='shield')shieldTime=8;else magnetTime=8;toast(o.userData.power==='shield'?'ESCUDO ATIVO':'ÍMÃ DE MOEDAS ATIVO');scene.remove(o);objects.splice(objects.indexOf(o),1)}else if((o.userData.type==='lava'&&player.position.y<.7||o.userData.type==='barrier'&&player.position.y<.95&&slideTime<=0||o.userData.type==='overhead'&&slideTime<=0||o.userData.type==='crate'&&player.position.y<1.5||o.userData.type==='train')){if(shieldTime>0){shieldTime=0;toast('ESCUDO QUEBRADO');scene.remove(o);objects.splice(objects.indexOf(o),1)}else finish()}
 }}
 $('score').textContent='DISTÂNCIA '+Math.floor(distance)+' M';$('coins').textContent='🟡 '+coins;
-if(activeRoom){const rivals=[...remotePlayers.values()].map(p=>({nickname:p.userData.nickname||'Jogador',distance:p.userData.distance||0,coins:p.userData.coins||0}));$('onlineRace').innerHTML='<b>🌐 CORRIDA ONLINE</b><br><b>'+(escapeText($('nick').value.trim()||'Você'))+': '+Math.floor(distance)+' m</b>'+rivals.map(p=>'<br>'+escapeText(p.nickname)+': '+p.distance+' m').join('')} $('bar').style.width=(distance%1000)/10+'%';
+$('bar').style.width=(distance%1000)/10+'%';
 }
-if(roomChannel&&activeRoom&&running)broadcastPlayerState();for(const avatar of remotePlayers.values())avatar.rotation.y=Math.sin(worldTime*1.8)*.08;
 renderer.render(scene,camera)}
-renderRanking();if(supabase)setInterval(()=>{if(document.visibilityState==='visible')refreshOnlineRanking()},3*60*60*1000);requestAnimationFrame(animate);
+renderRanking();requestAnimationFrame(animate);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script>
 </body></html>
