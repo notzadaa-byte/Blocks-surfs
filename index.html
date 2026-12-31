@@ -39,7 +39,7 @@ button.active,button.primary{background:linear-gradient(135deg,#15c9ec,#1266c0);
 #rotateNotice{display:none;position:fixed;inset:0;z-index:20;background:#061321;color:#fff;align-items:center;justify-content:center;text-align:center;padding:28px}
 #rotateNotice .rotateCard{max-width:340px;border:1px solid #5ce8ff66;border-radius:24px;background:#0d2a40;padding:28px;box-shadow:0 20px 60px #0009}
 #rotateNotice .rotateIcon{font-size:64px;display:block;margin-bottom:12px}
-@media (orientation:portrait){#rotateNotice{display:flex}#menu,#hud,#end,#pauseLayer,#toast{visibility:hidden}canvas{visibility:hidden}}
+@media (orientation:portrait){#rotateNotice{display:none}#menu{padding:10px;align-items:center}#menu .panel{width:min(520px,100%);max-height:94dvh;padding:16px}#menu .modes{grid-template-columns:repeat(2,minmax(0,1fr))}#hud .top{flex-wrap:wrap;padding:7px}#hud .pill{font-size:10px;padding:7px 8px}#hud .controls{bottom:max(12px,env(safe-area-inset-bottom));padding:0 10px}#hud .ctrl{width:54px;height:52px}#end .panel,#pauseLayer .panel{width:min(520px,100%)}}
 @media (orientation:landscape){
  #menu{padding:8px}
  #menu .panel{width:min(1180px,98vw);height:min(96vh,760px);max-height:96vh;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto auto auto 1fr;gap:7px 18px;text-align:center;align-items:center;padding:clamp(10px,2vh,20px)}
@@ -71,7 +71,7 @@ button.active,button.primary{background:linear-gradient(135deg,#15c9ec,#1266c0);
 }
 </style>
 </head>
-<body>\n<div id="rotateNotice"><div class="rotateCard"><span class="rotateIcon">📱↻</span><h2>GIRE O CELULAR</h2><p>BLOCKS SURF foi feito para jogar com a tela deitada.</p><p style="color:#9ed9e9;font-size:13px">Ative a rotação automática e vire o aparelho na horizontal.</p></div></div>
+<body>\n
 <div id="menu"><div class="panel">
  <div class="logo">BLOCKS SURF</div><div class="sub">3D ENDLESS RUNNER</div>
  <input id="nick" maxlength="16" placeholder="SEU NICKNAME" autocomplete="nickname"><button id="skin" style="width:100%;margin-top:9px">SKIN: AZUL</button><div class="note" id="skinInfo">Escolha uma aparência para o personagem</div>
@@ -141,7 +141,7 @@ function moveLane(n){lane=Math.max(-1,Math.min(1,n))}
 function jump(){if(running&&player.position.y<=.03){vy=10.8;slideTime=0}}
 function slide(){if(running&&player.position.y<.1)slideTime=.72}
 document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{document.querySelectorAll('.mode').forEach(x=>x.classList.remove('active'));b.classList.add('active');mode=b.dataset.mode;renderRanking()});
-$('play').onclick=async()=>{try{if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();if(screen.orientation?.lock)await screen.orientation.lock('landscape')}catch(e){console.info('Bloqueio de orientação não disponível neste navegador.')}if(!$('nick').value.trim())$('nick').value='Player';start()};
+$('play').onclick=()=>{if(!$('nick').value.trim())$('nick').value='Player';start()};
 $('retry').onclick=start;$('clearRanking').onclick=()=>{if(confirm('Apagar os recordes salvos neste dispositivo?')){localStorage.removeItem('blocksSurfRanking');renderRanking()}};$('home').onclick=()=>{$('end').style.display='none';$('menu').style.display='grid'};
 function pauseGame(){if(!running)return;paused=true;running=false;$('pauseLayer').style.display='grid'}
 function resumeGame(){if(dead)return;paused=false;running=true;$('pauseLayer').style.display='none';last=performance.now()}
