@@ -78,8 +78,9 @@ create policy "owners update rooms" on public.rooms for update to authenticated 
 
 drop policy if exists "members readable" on public.room_members;
 create policy "members readable" on public.room_members for select to authenticated using (true);
+-- A entrada deve ocorrer somente pela função atômica, para não permitir
+-- que o cliente ultrapasse o limite da sala inserindo diretamente.
 drop policy if exists "users join as self" on public.room_members;
-create policy "users join as self" on public.room_members for insert to authenticated with check (auth.uid() = user_id);
 drop policy if exists "users leave as self" on public.room_members;
 create policy "users leave as self" on public.room_members for delete to authenticated using (auth.uid() = user_id);
 
@@ -94,7 +95,7 @@ create policy "inventory insert by owner" on public.inventory for insert to auth
 create or replace function public.join_room_atomic(p_code text)
 returns jsonb
 language plpgsql
-security invoker
+security definer
 set search_path = public
 as $$
 declare
@@ -141,4 +142,5 @@ begin
 end;
 $$;
 
+revoke all on function public.join_room_atomic(text) from public;
 grant execute on function public.join_room_atomic(text) to authenticated;
