@@ -1,45 +1,26 @@
-# Configuração do backend Blocks Surf pelo celular
+# Estado real do Blocks Surf online
 
-O Supabase pode ser configurado pelo navegador do celular; não precisa instalar CLI nem Docker.
+**O jogo publicado ainda não está conectado ao Supabase.** Não há cadastro/login, salas multiplayer, sincronização de jogadores ou ranking mundial funcionando no site neste momento. Este arquivo explica a preparação do backend, não uma integração já concluída.
 
-## A. Criar o projeto
-1. Entre em https://supabase.com/dashboard.
-2. Crie uma organização, se for solicitado.
-3. Toque em **New project**.
-4. Nome: `blocks-surf`.
-5. Crie uma senha forte para o banco e guarde-a em local seguro.
-6. Selecione uma região próxima do Brasil e crie o projeto.
+## Preparar o projeto
+1. Abra https://supabase.com/dashboard no navegador.
+2. Crie um projeto chamado `blocks-surf`.
+3. Abra o SQL Editor e execute o arquivo `backend/supabase-setup.sql`.
+4. Em Authentication, habilite Email/Password.
+5. Em Edge Functions, publique `supabase/functions/submit-score/index.ts` com o nome `submit-score`.
+6. Nas secrets da Edge Function, configure `SERVICE_ROLE_KEY` com a chave secreta do projeto. **Nunca** coloque essa chave no HTML, GitHub ou chat.
 
-## B. Criar as tabelas
-1. No projeto, abra **SQL Editor**.
-2. Crie uma consulta nova.
-3. Abra [supabase-setup.sql](./supabase-setup.sql).
-4. Copie todo o SQL e cole no editor.
-5. Toque em **Run**. Confirme que a consulta terminou sem erro.
+## O que falta depois de criar o projeto
+O cliente do jogo precisa ser conectado ao Project URL e à chave pública (Publishable/anon). Depois ainda é necessário implementar e testar:
+- cadastro, login e recuperação de sessão;
+- perfis e inventário sincronizados;
+- ranking online filtrado por modo, com atualização a cada 3 horas;
+- criar sala e entrar por código aleatório de 6 caracteres;
+- salas 1v1, 2v2, 3v3 e 4v4, com até 8 jogadores;
+- sincronização real-time de jogadores, equipes, início e fim da partida;
+- validação de pontuação no servidor para reduzir trapaças.
 
-## C. Publicar a função de pontuação sem computador
-1. No projeto, abra **Edge Functions**.
-2. Escolha **Deploy a new function** e depois **Via Editor**.
-3. Dê o nome `submit-score`.
-4. Abra [o código da função](../supabase/functions/submit-score/index.ts), copie tudo e cole no editor do Supabase.
-5. Toque em **Deploy function**.
+A função `submit-score` grava pontuações autenticadas, mas **não prova que a distância foi obtida legitimamente**. Não trate o ranking como resistente a trapaças sem validação de partida no servidor.
 
-## D. Configurar a chave secreta da função
-1. No Supabase, abra **Edge Function Secrets**.
-2. Adicione uma secret com o nome `SERVICE_ROLE_KEY`.
-3. Como valor, use a chave **Secret** do projeto (Settings → API Keys). Se a interface mostrar a chave antiga, é a `service_role`.
-4. Salve.
-
-**Nunca** coloque essa chave no HTML, no GitHub ou em mensagens. Ela tem acesso elevado ao banco. O endereço `SUPABASE_URL` é fornecido automaticamente ao ambiente das Edge Functions.
-
-## E. Dados públicos para conectar o jogo
-No painel, abra **Connect** ou **Settings → API Keys** e copie:
-- Project URL
-- Publishable key (ou a chave antiga `anon`)
-
-Esses dois valores são usados pelo site. Não envie senha do banco, Secret key ou `service_role` no chat.
-
-## O que já está integrado e o que falta
-O cliente do jogo já tem cadastro/login, criação e entrada em salas privadas, tamanhos 1v1 até 4v4 (máximo de 8 jogadores), início sincronizado pelo líder, avatares remotos e placar de distância ao vivo. O SQL inclui entrada atômica na sala e distribuição equilibrada entre duas equipes.
-
-**Ainda é obrigatório:** conectar o Project URL e a Publishable/anon key no `index.html`, executar a versão atualizada deste SQL e testar com pelo menos dois usuários em aparelhos diferentes. Sem essas etapas, as partidas online não conectam. O multiplayer atual sincroniza início e posições/distâncias, mas ainda não é um sistema competitivo com física/obstáculos autoritativos no servidor; a validação de pontuação também precisa ser reforçada contra trapaças.
+## Dados que podem ser usados no cliente
+Somente o Project URL e a chave pública Publishable/anon. Não envie a senha do banco nem a chave Secret/service_role.
