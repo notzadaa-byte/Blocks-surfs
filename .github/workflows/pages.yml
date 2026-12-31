@@ -20,6 +20,44 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Validate HTML, import map and JavaScript
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          import json, re
+          class Scan(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.ids = []
+                  self.scripts = []
+                  self.current = None
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  if "id" in a: self.ids.append(a["id"])
+                  if tag == "script":
+                      self.current = {"type": a.get("type", ""), "src": a.get("src"), "body": ""}
+                      self.scripts.append(self.current)
+              def handle_data(self, data):
+                  if self.current is not None: self.current["body"] += data
+              def handle_endtag(self, tag):
+                  if tag == "script": self.current = None
+          html = open("index.html", encoding="utf-8").read()
+          scan = Scan()
+          scan.feed(html)
+          duplicates = sorted({x for x in scan.ids if scan.ids.count(x) > 1})
+          if duplicates: raise SystemExit("IDs duplicados: " + ", ".join(duplicates))
+          maps = [x for x in scan.scripts if x["type"] == "importmap"]
+          if len(maps) != 1: raise SystemExit("Era esperado exatamente um import map")
+          json.loads(maps[0]["body"])
+          modules = [x for x in scan.scripts if x["type"] == "module"]
+          if len(modules) != 1: raise SystemExit("Era esperado exatamente um módulo principal")
+          refs = set(re.findall(r"\$\(['\"]([A-Za-z0-9_-]+)['\"]\)", modules[0]["body"]))
+          missing = sorted(refs - set(scan.ids))
+          if missing: raise SystemExit("IDs usados mas ausentes: " + ", ".join(missing))
+          open("/tmp/blocks-surf.mjs", "w", encoding="utf-8").write(modules[0]["body"])
+          print("HTML, IDs e import map validados.")
+          PY
+          node --check /tmp/blocks-surf.mjs
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
